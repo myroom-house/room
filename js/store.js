@@ -131,8 +131,26 @@
   }
 
   const get = () => data;
+  // 지운 항목 기록(묘비) — 다른 기기 기록과 합칠 때 지운 게 되살아나지 않게
+  const TRACK = ['todos', 'routines', 'events', 'memos', 'diary', 'excerpts', 'bookmarks', 'ddays', 'fonts', 'stickers', 'eventCats', 'homeStickers', 'stickerFolders', 'diaryBooks'];
+  const idsOf = (d) => { const m = {}; for (const k of TRACK) for (const x of d[k] || []) if (x && x.id != null) m[x.id] = 1; return m; };
+  function markGone(before) {
+    const now = idsOf(data);
+    const at = new Date().toISOString();
+    let changed = false;
+    data.gone = data.gone || {};
+    for (const id of Object.keys(before)) if (!now[id]) { data.gone[id] = at; changed = true; }
+    if (changed) {
+      // 오래된 기록은 정리 (90일, 최대 3000개)
+      const cut = new Date(Date.now() - 90 * 864e5).toISOString();
+      const ent = Object.entries(data.gone).filter(([, v]) => v > cut).sort((x, y) => (x[1] < y[1] ? 1 : -1)).slice(0, 3000);
+      data.gone = Object.fromEntries(ent);
+    }
+  }
   function update(fn, opts = {}) {
+    const before = idsOf(data);
     fn(data);
+    markGone(before);
     persist();
     if (!opts.silent) listeners.forEach((l) => l(data));
   }

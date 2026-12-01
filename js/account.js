@@ -97,6 +97,11 @@
     const b = JSON.parse(JSON.stringify(other || {}));
     delete b.social;
     for (const k of LISTS) a[k] = unionById(a[k], b[k]);
+    // 어느 한쪽에서 지운 건 합친 뒤에도 지운 채로 (지운 뒤에 다시 고친 거면 살려둬요)
+    const gone = Object.assign({}, b.gone || {}, a.gone || {});
+    for (const [id, at] of Object.entries(b.gone || {})) if (!gone[id] || at > gone[id]) gone[id] = at;
+    for (const k of LISTS) a[k] = (a[k] || []).filter((x) => !(x && gone[x.id] && stamp(x) <= gone[x.id]));
+    a.gone = gone;
     a.music = a.music || {}; a.music.tracks = unionById(a.music.tracks, b.music && b.music.tracks);
     a.chat = a.chat || {}; ['saved', 'presets'].forEach((k) => { a.chat[k] = unionById(a.chat[k], b.chat && b.chat[k]); });
     if (!a.chat.draft && b.chat && b.chat.draft) a.chat.draft = b.chat.draft;

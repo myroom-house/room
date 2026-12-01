@@ -368,7 +368,8 @@
     if (!Array.isArray(d.diaryBooks)) { d.diaryBooks = []; changed = true; }
     const needMain = (!d.diaryBooks.length && !d.settings.booksDeleted) || d.diary.some((x) => !x.book || !d.diaryBooks.some((b) => b.id === x.book));
     if (needMain && !d.diaryBooks.some((b) => b.id === 'main')) {
-      d.diaryBooks.unshift(Object.assign({ id: 'main', made: '0' }, BOOK_DEF, d.diaryCover || {}, { title: (d.diaryCover && d.diaryCover.title) || t('bk.firstTitle') }));
+      if (d.gone) delete d.gone.main;
+      d.diaryBooks.unshift(Object.assign({ id: 'main', made: '0', updatedAt: nowISO() }, BOOK_DEF, d.diaryCover || {}, { title: (d.diaryCover && d.diaryCover.title) || t('bk.firstTitle') }));
       changed = true;
     }
     d.diary.forEach((x) => { if (!x.book || !d.diaryBooks.some((b) => b.id === x.book)) { x.book = 'main'; changed = true; } });
