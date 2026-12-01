@@ -966,5 +966,8 @@ window.I18N = {
   'tm.dueAt': '기한 {d}',
   'tm.catHome': '홈 ‘오늘 할 일’에 보이기',
   'tm.catHomeOff': '홈에 안 보임',
-  'tm.catHomeOffTip': '카테고리 편집에서 홈에 보이게 바꿀 수 있어요'
+  'tm.catHomeOffTip': '카테고리 편집에서 홈에 보이게 바꿀 수 있어요',
+  'home.arrange': '위젯 배치',
+  'home.arrangeHint': '위젯을 끌어서 원하는 자리에 놓아요',
+  'home.arrangeDone': '다 했어요'
 };

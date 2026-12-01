@@ -1441,3 +1441,16 @@ body.nav-sorting, body.nav-sorting * { cursor: grabbing !important; }
 .tm-item .tm-acts { margin-left: auto; }
 .tm-item > .meta { flex: none; }
 .tm-nohome { font-size: 11px; color: var(--ink-soft); border: 1px dashed var(--line); border-radius: 999px; padding: 1px 8px; } .tm-cat-row .check-line { margin-top: 0; }
+
+/* 홈 위젯 배치 */
+.home .hello { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.home-arrange-btn { display: inline-flex; align-items: center; gap: 5px; color: var(--ink-soft); }
+.home-arrange-btn .ico { width: 15px; height: 15px; }
+.home-grid.arranging [data-widget] { cursor: grab; outline: 2px dashed color-mix(in srgb, var(--accent) 55%, transparent); outline-offset: 3px; animation: widget-wiggle .9s ease-in-out infinite; }
+.home-grid.arranging [data-widget] * { pointer-events: none; }
+.home-grid.arranging .stack { min-height: 80px; }
+@keyframes widget-wiggle { 0%, 100% { transform: rotate(-.25deg); } 50% { transform: rotate(.25deg); } }
+.widget-lift { position: fixed !important; z-index: 900; pointer-events: none; animation: none !important; box-shadow: 0 18px 40px -10px rgba(30,30,50,.35) !important; transform: rotate(1.2deg) scale(1.02); cursor: grabbing; }
+.widget-ph { border: 2px dashed var(--accent); border-radius: var(--radius, 18px); background: color-mix(in srgb, var(--accent) 8%, transparent); }
+@media (prefers-reduced-motion: reduce) { .home-grid.arranging [data-widget] { animation: none; } }
+.home-grid.arranging [data-widget] { touch-action: none; }
