@@ -360,7 +360,7 @@
         <h3>${t('so.react')}</h3>
         <p class="hint" style="margin-top:0">${ui.so.place ? t('so.placeNow') : t('so.reactHint')}</p>
         ${App.stickerFolderBar && App.D.stickers.length ? App.stickerFolderBar('diary') : ''}
-        ${App.stickersInView().length ? `<div class="sticker-grid so-lib">${App.stickersInView().map((s) => `<div class="sticker-cell" data-stk-drag="${s.id}"><button type="button" class="sticker-btn" data-act="so-pick" data-asset="${esc(s.assetId)}" aria-pressed="${ui.so.place && ui.so.place.asset === s.assetId}" title="${esc(s.name || '')}"><img data-asset="${esc(s.assetId)}" alt=""></button></div>`).join('')}</div>` : `<p class="hint">${App.D.stickers.length ? t('stk.emptyFolder') : t('so.libEmpty')}</p>`}
+        ${App.stickersInView().length ? App.fold('so-react-stickers', `<div class="sticker-grid so-lib">${App.stickersInView().map((s) => `<div class="sticker-cell" data-stk-drag="${s.id}"><button type="button" class="sticker-btn" data-act="so-pick" data-asset="${esc(s.assetId)}" aria-pressed="${ui.so.place && ui.so.place.asset === s.assetId}" title="${esc(s.name || '')}"><img data-asset="${esc(s.assetId)}" alt=""></button></div>`).join('')}</div>`) : `<p class="hint">${App.D.stickers.length ? t('stk.emptyFolder') : t('so.libEmpty')}</p>`}
         <div class="row gap-xs wrap"><button class="btn small" data-act="so-lib-upload">${svg('upload')}${t('hs.upload')}</button>${ui.so.place ? `<button class="btn small ghost" data-act="so-pick-cancel">${t('c.cancel')}</button>` : ''}</div>
         ${mine.length ? '' : ''}
       </div>`;
@@ -397,7 +397,7 @@
         <div class="row gap-xs"><button class="btn small" data-act="so-pair-upload">${svg('image')}${d.pair.url ? t('cc.bgChange') : t('so.pairUpload')}</button>${d.pair.url ? `<button class="btn small ghost" data-act="so-pair-del">${t('c.delete')}</button>` : ''}</div>`)}
       ${sec(t('so.stickers'), `
         ${App.stickerFolderBar && App.D.stickers.length ? App.stickerFolderBar('diary') : ''}
-        ${App.stickersInView().length ? `<div class="sticker-grid so-lib">${App.stickersInView().map((s) => `<div class="sticker-cell" data-stk-drag="${s.id}"><button type="button" class="sticker-btn" data-act="so-st-lib" data-asset="${esc(s.assetId)}"  title="${esc(s.name || '')}"><img data-asset="${esc(s.assetId)}" alt=""></button></div>`).join('')}</div>` : `<p class="hint">${App.D.stickers.length ? t('stk.emptyFolder') : t('so.libEmpty')}</p>`}
+        ${App.stickersInView().length ? App.fold('so-page-stickers', `<div class="sticker-grid so-lib">${App.stickersInView().map((s) => `<div class="sticker-cell" data-stk-drag="${s.id}"><button type="button" class="sticker-btn" data-act="so-st-lib" data-asset="${esc(s.assetId)}"  title="${esc(s.name || '')}"><img data-asset="${esc(s.assetId)}" alt=""></button></div>`).join('')}</div>`) : `<p class="hint">${App.D.stickers.length ? t('stk.emptyFolder') : t('so.libEmpty')}</p>`}
         <div class="row gap-xs wrap"><button class="btn small" data-act="so-lib-upload">${svg('upload')}${t('hs.upload')}</button></div>
         <div class="tip">${t('so.stTip')}</div>
         ${ui.so.selSt ? (() => { const s = d.stickers.find((x) => x.id === ui.so.selSt); return s ? `<div class="sub-box"><b>${t('dk.selected')}</b><label><span class="label">${t('dk.rotate')}</span><div class="range-row"><input type="range" min="-180" max="180" value="${s.r || 0}" data-input="so-st-rot"><output>${s.r || 0}°</output></div></label></div>` : ''; })() : ''}`)}

@@ -131,10 +131,11 @@
       <h3 class="modal-title">${t('hs.pickTitle')}</h3>
       <button class="btn primary block" data-act="hs-upload">${svg('upload')}${t('hs.upload')}</button>
       ${lib().length ? App.stickerFolderBar('modal') : ''}
-      ${App.stickersInView().length ? `<div class="hs-lib">${App.stickersInView().map((s) => `<button type="button" data-act="hs-put" data-asset="${esc(s.assetId)}" data-stk-drag="${s.id}" title="${esc(s.name || '')}"><img data-asset="${esc(s.assetId)}" alt=""></button>`).join('')}</div>` : `<p class="hint">${lib().length ? t('stk.emptyFolder') : t('hs.libEmpty')}</p>`}
+      ${App.stickersInView().length ? App.fold('hs-pick', `<div class="hs-lib">${App.stickersInView().map((s) => `<button type="button" data-act="hs-put" data-asset="${esc(s.assetId)}" data-stk-drag="${s.id}" title="${esc(s.name || '')}"><img data-asset="${esc(s.assetId)}" alt=""></button>`).join('')}</div>`) : `<p class="hint">${lib().length ? t('stk.emptyFolder') : t('hs.libEmpty')}</p>`}
       <p class="hint" style="margin:8px 0 0">${t('hs.pickHint')}</p>
       <div class="modal-actions"><span></span><button class="btn" data-act="modal-close">${t('c.close')}</button></div>`, null, 'small');
     App.hydrateAssets(App.$('#modalLayer'));
+    if (App.checkFolds) App.checkFolds();
   }
 
   App.C['hs-click'] = (el) => App.silent((d) => { d.settings.stickerClick = el.checked; });

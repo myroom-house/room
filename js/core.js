@@ -256,6 +256,7 @@
     }
     if (App.after[view]) App.after[view]();
     App.hydrateAssets(main);
+    if (App.checkFolds) App.checkFolds();
   };
 
   // data-asset="id" 가 붙은 이미지에 실제 주소 넣기

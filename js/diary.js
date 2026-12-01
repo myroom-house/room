@@ -281,7 +281,7 @@
         <div class="tb-sec">
           <div class="row" style="justify-content:space-between"><span class="label">${t('dk.myStickers')}</span><button class="btn small" data-act="dk-upload-sticker">${svg('upload')}${t('dk.upload')}</button></div>
           ${D().stickers.length ? App.stickerFolderBar('diary') : ''}
-          ${App.stickersInView().length ? `<div class="sticker-grid">${App.stickersInView().map((s) => `<div class="sticker-cell" data-stk-drag="${s.id}"><button type="button" class="sticker-btn" data-act="dk-add-sticker" data-id="${s.id}" title="${esc(s.name || '')}"><img data-asset="${esc(s.assetId)}" alt=""></button><button type="button" class="sticker-x" data-act="dk-del-sticker" data-id="${s.id}" aria-label="${t('c.delete')}">×</button></div>`).join('')}</div>` : `<p class="hint">${D().stickers.length ? t('stk.emptyFolder') : t('dk.myStickersHint')}</p>`}
+          ${App.stickersInView().length ? App.fold('dk-stickers', `<div class="sticker-grid">${App.stickersInView().map((s) => `<div class="sticker-cell" data-stk-drag="${s.id}"><button type="button" class="sticker-btn" data-act="dk-add-sticker" data-id="${s.id}" title="${esc(s.name || '')}"><img data-asset="${esc(s.assetId)}" alt=""></button><button type="button" class="sticker-x" data-act="dk-del-sticker" data-id="${s.id}" aria-label="${t('c.delete')}">×</button></div>`).join('')}</div>`) : `<p class="hint">${D().stickers.length ? t('stk.emptyFolder') : t('dk.myStickersHint')}</p>`}
         </div>`;
     } else if (ui.dkTab === 'photo') {
       body = `<div class="tb-sec"><button class="btn primary block" data-act="dk-upload-photo">${svg('image')}${t('dk.addPhoto')}</button><p class="hint">${t('dk.photoHint')}</p></div>`;
