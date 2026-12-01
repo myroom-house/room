@@ -963,5 +963,8 @@ window.I18N = {
   'tm.dueEdit': '기한 바꾸기 (비우면 없어져요)',
   'tm.dueDone': '기한을 {d}로 정했어요',
   'tm.dueCleared': '기한을 없앴어요',
-  'tm.dueAt': '기한 {d}'
+  'tm.dueAt': '기한 {d}',
+  'tm.catHome': '홈 ‘오늘 할 일’에 보이기',
+  'tm.catHomeOff': '홈에 안 보임',
+  'tm.catHomeOffTip': '카테고리 편집에서 홈에 보이게 바꿀 수 있어요'
 };

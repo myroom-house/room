@@ -6,6 +6,7 @@
     const td = todayStr();
     return App.D.todos
       .filter((x) => x.date === td || (x.date && x.date < td && !x.done))
+      .filter((x) => { const c = (App.D.todoCats || []).find((k) => k.id === x.cat) || (App.D.todoCats || [])[0]; return !c || c.home !== false; })
       .sort((a, b) => (a.done - b.done) || (a.createdAt || '').localeCompare(b.createdAt || ''));
   };
   App.scheduled = (r, d) => r.days.includes(parse(d).getDay());
@@ -140,7 +141,7 @@
       const adding = ui.taskAdd === c.id;
       return `<section class="tm-group" data-tcat="${c.id}" style="--c:${App.safeColor(c.color)}">
         <div class="tm-cat"><button type="button" class="tm-cat-pill" data-act="tm-add" data-cat="${c.id}" title="${t('tm.addHere')}"><i></i><b>${esc(c.name)}</b><span class="tm-plus">${svg('plus')}</span></button>
-          ${items.length ? `<span class="muted small">${items.filter((x) => x.done).length}/${items.length}</span>` : ''}</div>
+          ${items.length ? `<span class="muted small">${items.filter((x) => x.done).length}/${items.length}</span>` : ''}${c.home === false ? `<span class="tm-nohome" title="${t('tm.catHomeOffTip')}">${t('tm.catHomeOff')}</span>` : ''}</div>
         <ul class="tm-list">${items.map((x) => todoRow(x)).join('')}</ul>
         ${adding ? `<div class="tm-new"><span class="tm-check ghost"></span><input class="input" id="tmNew" data-enter="tm-add-go" data-keep="tm-new" placeholder="${esc(t('tm.newPh'))}" autocomplete="off"></div>` : ''}
       </section>`;
@@ -258,6 +259,7 @@
         <div class="color-row">${TCAT_COLORS.map((x) => `<button type="button" class="swatch ${c.color === x ? 'on' : ''}" style="--c:${x}" data-act="tm-cat-color" data-id="${c.id}" data-v="${x}" aria-label="${x}"></button>`).join('')}</div>
         <div class="row gap-xs"><input class="input" maxlength="20" value="${esc(c.name)}" data-input="tm-cat-name" data-id="${c.id}">
         ${cats.length > 1 ? `<button class="icon-btn" data-act="tm-cat-del" data-id="${c.id}" aria-label="${t('c.delete')}">${svg('trash')}</button>` : ''}</div>
+        <label class="check-line"><input type="checkbox" data-change="tm-cat-home" data-id="${c.id}" ${c.home !== false ? 'checked' : ''}> <span>${t('tm.catHome')}</span></label>
       </div>`).join('')}</div>
       <button class="btn small" data-act="tm-cat-new" style="margin-top:10px">${svg('plus')}${t('tm.newCat')}</button>
       <div class="modal-actions"><span></span><button class="btn primary" data-act="modal-close">${t('bk.done')}</button></div>`, null, 'small');
@@ -275,6 +277,7 @@
   App.I = App.I || {};
   App.I['tm-cat-name'] = (el) => App.silent((d) => { const c = (d.todoCats || []).find((x) => x.id === el.dataset.id); if (c) { c.name = el.value.trim() || c.name; c.updatedAt = nowISO(); } });
   Object.assign(App.C, {
+    'tm-cat-home': (el) => App.update((d) => { const c = (d.todoCats || []).find((x) => x.id === el.dataset.id); if (c) { c.home = el.checked; c.updatedAt = nowISO(); } }),
     'tm-due': (el) => {
       const v = el.value;
       App.update((d) => { const x = d.todos.find((y) => y.id === el.dataset.id); if (x) { if (v) x.due = v; else delete x.due; x.updatedAt = nowISO(); } });
