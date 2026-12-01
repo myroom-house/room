@@ -207,7 +207,6 @@
     $('#roomTitle').textContent = title;
     document.title = title + ' · MyRoom';
     $('#counter').innerHTML = '';
-    $('#quickMemoBtn').innerHTML = `${App.svg('plus')}<span>${t('tm.quick')}</span>`;
     const pill = $('#themePill');
     if (pill) { pill.innerHTML = `<span class="tp-track"><span class="tp-knob"></span></span><span class="tp-label">${t('theme.pill')}</span>`; pill.setAttribute('aria-checked', String(!App.D.settings.themeOff)); }
   }
