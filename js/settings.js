@@ -57,6 +57,8 @@
   async function init() {
     App.D = await Store.load();
     countVisit();
+    // 채팅 발췌기는 기본으로 꺼둬요 (한 번만 — 다시 켜면 그대로)
+    if (!App.D.settings.excerptOffOnce) App.silent((d) => { d.settings.modules = d.settings.modules || {}; d.settings.modules.excerpt = false; d.settings.excerptOffOnce = true; });
     App.applyTheme();
     App.renderAll();
     App.registerFonts().then(() => App.applyTheme());

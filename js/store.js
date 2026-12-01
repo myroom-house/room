@@ -12,7 +12,7 @@
       customHTML: '',
       useCustomHTML: true,
       weekStart: 0,
-      modules: { social: false }  // 메뉴 켜기/끄기 {calendar:false …} — 이웃은 기본으로 꺼둠
+      modules: { social: false, excerpt: false }  // 메뉴 켜기/끄기 {calendar:false …} — 이웃·채팅 발췌기는 기본으로 꺼둠
     },
     profile: { name: '', status: '', avatar: '', emoji: '🌱', links: [] },
     visits: { total: 0, today: 0, lastDate: '' },

@@ -83,7 +83,7 @@
   App.svg = (name) => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${ICON[name] || ''}</svg>`;
 
   App.NAV = [
-    ['main', ['home', 'calendar', 'tasks', 'diary', 'excerpt', 'bookmark', 'dday', 'focus', 'music']],
+    ['main', ['home', 'calendar', 'tasks', 'diary', 'excerpt', 'dday', 'focus', 'music']],
     ['people', ['social']],
     ['room', ['custom', 'settings']]
   ];
@@ -100,8 +100,8 @@
   App.EVENT_COLORS = ['#5b7cfa', '#e46b92', '#2a9d7f', '#e89a1c', '#9467d8', '#7d8594'];
   App.safeColor = (c) => (/^#[0-9a-f]{6}$/i.test(c || '') ? c : App.EVENT_COLORS[0]);
   // 설정에서 끌 수 있는 메뉴
-  App.MODULES = ['calendar', 'tasks', 'diary', 'excerpt', 'bookmark', 'dday', 'focus', 'music', 'social'];
-  App.on = (m) => m !== 'memo' && (!App.MODULES.includes(m) || !App.D || !App.D.settings.modules || App.D.settings.modules[m] !== false);
+  App.MODULES = ['calendar', 'tasks', 'diary', 'excerpt', 'dday', 'focus', 'music', 'social'];
+  App.on = (m) => m !== 'memo' && m !== 'bookmark' && (!App.MODULES.includes(m) || !App.D || !App.D.settings.modules || App.D.settings.modules[m] !== false);
   App.safeUrl = (u) => (/^https?:\/\//i.test(u || '') ? u : '');
   App.safeImg = (u) => (/^(https?:\/\/|data:image\/)/i.test(u || '') ? u : '');
 
