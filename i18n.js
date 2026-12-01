@@ -945,7 +945,7 @@ window.I18N = {
   'tm.noRoutineToday': '이 날은 쉬는 루틴이에요',
   'tm.noRoutine': '매일·요일마다 하는 일을 루틴으로 만들어보세요',
   'tm.editCats': '카테고리 편집',
-  'tm.dragHint': '할 일을 끌어서 달력 날짜에 놓으면 그 날로 옮겨져요',
+  'tm.dragHint': '할 일을 끌어서 달력 날짜에 놓으면 그 날로, 다른 카테고리에 놓으면 그 카테고리로 옮겨져요',
   'tm.laterAll': '남은 일 다음 날로',
   'tm.lateTitle': '밀린 할 일',
   'tm.lateAllToday': '전부 오늘로',
@@ -957,5 +957,6 @@ window.I18N = {
   'tm.quick': '빠른 할 일',
   'tm.quickPh': '오늘 할 일을 적어요',
   'tm.quickHint': 'Enter로 추가 · 계속 적을 수 있어요',
-  'tm.quickSaved': '오늘 할 일에 넣었어요'
+  'tm.quickSaved': '오늘 할 일에 넣었어요',
+  'tm.catMoved': '{c}(으)로 옮겼어요'
 };

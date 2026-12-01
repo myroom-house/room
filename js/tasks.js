@@ -130,7 +130,7 @@
     const groups = cats.map((c) => {
       const items = dayList.filter((x) => catOfTodo(x).id === c.id).sort(sortTodos);
       const adding = ui.taskAdd === c.id;
-      return `<section class="tm-group" style="--c:${App.safeColor(c.color)}">
+      return `<section class="tm-group" data-tcat="${c.id}" style="--c:${App.safeColor(c.color)}">
         <div class="tm-cat"><button type="button" class="tm-cat-pill" data-act="tm-add" data-cat="${c.id}" title="${t('tm.addHere')}"><i></i><b>${esc(c.name)}</b><span class="tm-plus">${svg('plus')}</span></button>
           ${items.length ? `<span class="muted small">${items.filter((x) => x.done).length}/${items.length}</span>` : ''}</div>
         <ul class="tm-list">${items.map((x) => todoRow(x)).join('')}</ul>
@@ -211,7 +211,7 @@
     ev.preventDefault();
     tdrag.ghost.style.transform = `translate(${ev.clientX + 10}px, ${ev.clientY + 8}px)`;
     const hit = document.elementFromPoint(ev.clientX, ev.clientY);
-    const c = hit && hit.closest && hit.closest('[data-tdate]');
+    const c = hit && hit.closest && hit.closest('[data-tdate], [data-tcat]');
     if (tdrag.over && tdrag.over !== c) tdrag.over.classList.remove('drop');
     if (c) c.classList.add('drop');
     tdrag.over = c;
@@ -226,6 +226,15 @@
     setTimeout(() => document.removeEventListener('click', swallow, { capture: true }), 0);
     if (!d.over) return;
     d.over.classList.remove('drop');
+    if (d.over.dataset.tcat) {
+      // 다른 카테고리로 옮기기 (밀린 할 일이면 이 날짜로도 같이)
+      const cat = d.over.dataset.tcat;
+      const c = tcats().find((x) => x.id === cat);
+      const sel = ui.taskDate || todayStr();
+      App.update((data) => { const x = data.todos.find((y) => y.id === d.id); if (x) { x.cat = cat; if (x.date !== sel) x.date = sel; x.updatedAt = nowISO(); } });
+      App.toast(t('tm.catMoved', { c: c ? c.name : '' }));
+      return;
+    }
     const to = d.over.dataset.tdate;
     setDate(d.id, to);
     App.toast(t('tm.moved', { d: fmt(to, { month: 'long', day: 'numeric' }) }));

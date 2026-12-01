@@ -1431,3 +1431,4 @@ body.tm-dragging, body.tm-dragging * { cursor: grabbing !important; user-select:
 #nav .nav-group > button.nav-lift { background: var(--paper); box-shadow: 0 6px 18px rgba(0,0,0,.14), 0 0 0 2px var(--accent); transform: scale(1.03); position: relative; z-index: 3; cursor: grabbing; }
 body.nav-sorting, body.nav-sorting * { cursor: grabbing !important; }
 .qt-cats { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; } .qt-cat { padding: 5px 12px; } .qt-cat[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--c) inset; }
+.tm-group.drop { background: color-mix(in srgb, var(--c) 10%, transparent); outline: 2px dashed var(--c); outline-offset: 4px; border-radius: 14px; }
