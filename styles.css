@@ -1432,3 +1432,11 @@ body.tm-dragging, body.tm-dragging * { cursor: grabbing !important; user-select:
 body.nav-sorting, body.nav-sorting * { cursor: grabbing !important; }
 .qt-cats { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; } .qt-cat { padding: 5px 12px; } .qt-cat[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--c) inset; }
 .tm-group.drop { background: color-mix(in srgb, var(--c) 10%, transparent); outline: 2px dashed var(--c); outline-offset: 4px; border-radius: 14px; }
+.tm-due { flex: none; font-size: 11.5px; font-weight: 800; padding: 1px 8px; border-radius: 999px; background: color-mix(in srgb, var(--c, var(--accent)) 14%, transparent); color: var(--c, var(--accent)); }
+.tm-due.soon { background: #fde8e3; color: #d0503a; }
+.tm-due.over { background: #d24b55; color: #fff; }
+.tm-due.done { opacity: .5; }
+.tm-date.on { color: var(--accent); }
+.tm-item .txt { flex: 0 1 auto; }
+.tm-item .tm-acts { margin-left: auto; }
+.tm-item > .meta { flex: none; }

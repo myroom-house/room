@@ -22,6 +22,14 @@
     return n;
   };
 
+  // 할 일 기한 → D-day 표시
+  App.todoDue = function (x) {
+    if (!x.due) return '';
+    const n = Math.round((parse(x.due) - parse(todayStr())) / 864e5);
+    const label = n === 0 ? 'D-day' : n > 0 ? `D-${n}` : `D+${-n}`;
+    const cls = x.done ? 'done' : n < 0 ? 'over' : n <= 1 ? 'soon' : '';
+    return `<span class="tm-due ${cls}" title="${t('tm.dueAt', { d: fmt(x.due, { month: 'long', day: 'numeric' }) })}">${label}</span>`;
+  };
   App.todoItem = function (x) {
     const td = todayStr();
     let meta = '';
@@ -31,7 +39,7 @@
     }
     return `<li class="item ${x.done ? 'done' : ''}">
       <input type="checkbox" class="check" data-change="todo-toggle" data-id="${x.id}" ${x.done ? 'checked' : ''} aria-label="${esc(x.text)}">
-      <span class="txt" data-act="todo-edit" data-id="${x.id}">${esc(x.text)}</span>${meta}
+      <span class="txt" data-act="todo-edit" data-id="${x.id}">${esc(x.text)}</span>${App.todoDue(x)}${meta}
       ${!x.done ? `<button class="icon-btn hover-only to-tomorrow" data-act="todo-later" data-id="${x.id}" title="${t('task.later')}" aria-label="${t('task.later')}">${svg('later')}</button>` : ''}
       <button class="icon-btn hover-only" data-act="todo-del" data-id="${x.id}" aria-label="${t('c.delete')}">${svg('x')}</button>
     </li>`;
@@ -96,12 +104,12 @@
     const late = opts.late && x.date && x.date < td;
     return `<li class="tm-item ${x.done ? 'done' : ''}" data-tid="${x.id}" style="--c:${App.safeColor(c.color)}">
       <input type="checkbox" class="tm-check" data-change="todo-toggle" data-id="${x.id}" ${x.done ? 'checked' : ''} aria-label="${esc(x.text)}">
-      <span class="txt tm-txt" data-act="todo-edit" data-id="${x.id}">${esc(x.text)}</span>
+      <span class="txt tm-txt" data-act="todo-edit" data-id="${x.id}">${esc(x.text)}</span>${App.todoDue(x)}
       ${late ? `<span class="meta overdue">${fmt(x.date, { month: 'numeric', day: 'numeric' })}</span>` : opts.late ? `<span class="meta">${t('tm.noDate')}</span>` : ''}
       <span class="tm-acts">
         ${opts.late ? `<button class="icon-btn" data-act="tm-to-day" data-id="${x.id}" title="${t('tm.toThisDay')}">${svg('today')}</button>` : ''}
         ${!x.done ? `<button class="icon-btn" data-act="tm-later" data-id="${x.id}" title="${t('task.later')}" aria-label="${t('task.later')}">${svg('later')}</button>` : ''}
-        <label class="icon-btn tm-date" title="${t('tm.changeDate')}">${svg('calendar')}<input type="date" value="${esc(x.date || '')}" data-change="tm-date" data-id="${x.id}" aria-label="${t('tm.changeDate')}"></label>
+        <label class="icon-btn tm-date ${x.due ? 'on' : ''}" title="${x.due ? t('tm.dueEdit') : t('tm.dueSet')}">${svg('calendar')}<input type="date" value="${esc(x.due || '')}" data-change="tm-due" data-id="${x.id}" aria-label="${t('tm.dueSet')}"></label>
         <button class="icon-btn" data-act="todo-del" data-id="${x.id}" aria-label="${t('c.delete')}">${svg('trash')}</button>
       </span>
     </li>`;
@@ -267,6 +275,11 @@
   App.I = App.I || {};
   App.I['tm-cat-name'] = (el) => App.silent((d) => { const c = (d.todoCats || []).find((x) => x.id === el.dataset.id); if (c) { c.name = el.value.trim() || c.name; c.updatedAt = nowISO(); } });
   Object.assign(App.C, {
+    'tm-due': (el) => {
+      const v = el.value;
+      App.update((d) => { const x = d.todos.find((y) => y.id === el.dataset.id); if (x) { if (v) x.due = v; else delete x.due; x.updatedAt = nowISO(); } });
+      App.toast(v ? t('tm.dueDone', { d: fmt(v, { month: 'long', day: 'numeric' }) }) : t('tm.dueCleared'));
+    },
     'tm-date': (el) => { if (el.value) { setDate(el.dataset.id, el.value); App.toast(t('tm.moved', { d: fmt(el.value, { month: 'long', day: 'numeric' }) })); } }
   });
   Object.assign(App.K, {

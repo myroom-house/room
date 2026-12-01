@@ -958,5 +958,10 @@ window.I18N = {
   'tm.quickPh': '오늘 할 일을 적어요',
   'tm.quickHint': 'Enter로 추가 · 계속 적을 수 있어요',
   'tm.quickSaved': '오늘 할 일에 넣었어요',
-  'tm.catMoved': '{c}(으)로 옮겼어요'
+  'tm.catMoved': '{c}(으)로 옮겼어요',
+  'tm.dueSet': '기한 정하기 (D-day로 보여요)',
+  'tm.dueEdit': '기한 바꾸기 (비우면 없어져요)',
+  'tm.dueDone': '기한을 {d}로 정했어요',
+  'tm.dueCleared': '기한을 없앴어요',
+  'tm.dueAt': '기한 {d}'
 };
