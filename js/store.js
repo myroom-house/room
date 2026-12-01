@@ -132,7 +132,7 @@
 
   const get = () => data;
   // 지운 항목 기록(묘비) — 다른 기기 기록과 합칠 때 지운 게 되살아나지 않게
-  const TRACK = ['todos', 'routines', 'events', 'memos', 'diary', 'excerpts', 'bookmarks', 'ddays', 'fonts', 'stickers', 'eventCats', 'homeStickers', 'stickerFolders', 'diaryBooks'];
+  const TRACK = ['todos', 'routines', 'events', 'memos', 'diary', 'excerpts', 'bookmarks', 'ddays', 'fonts', 'stickers', 'eventCats', 'homeStickers', 'stickerFolders', 'diaryBooks', 'todoCats'];
   const idsOf = (d) => { const m = {}; for (const k of TRACK) for (const x of d[k] || []) if (x && x.id != null) m[x.id] = 1; return m; };
   function markGone(before) {
     const now = idsOf(data);
