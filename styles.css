@@ -1353,3 +1353,5 @@ body.stk-dragging, body.stk-dragging * { cursor: grabbing !important; user-selec
 .theme-pill[aria-checked="true"] .tp-track { background: var(--accent); }
 .theme-pill[aria-checked="true"] .tp-knob { transform: translateX(16px); }
 @media (max-width: 760px) { .theme-pill .tp-label { display: none; } .theme-pill { padding: 0 5px; } }
+.memo-done-btn.ready { color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+@media (hover: none) { .item .to-tomorrow { opacity: .75; } }

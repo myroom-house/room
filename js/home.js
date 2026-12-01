@@ -19,7 +19,7 @@
       const total = todos.length + routines.length;
       const done = todos.filter((x) => x.done).length + routines.filter((r) => r.done[td]).length;
       left.push(`<div class="card">
-        <div class="card-head"><h3>${t('home.today')}</h3>${total ? `<span class="muted small">${t('home.progress', { done, total })}</span>` : ''}</div>
+        <div class="card-head"><h3>${t('home.today')}</h3><span class="row gap-xs">${todos.some((x) => !x.done) ? `<button class="link-btn small" data-act="todo-later-all" title="${t('task.laterAll')}">${t('task.laterShort')}</button>` : ''}${total ? `<span class="muted small">${t('home.progress', { done, total })}</span>` : ''}</span></div>
         ${total ? `<div class="progress"><i style="width:${Math.round((done / total) * 100)}%"></i></div>` : ''}
         ${todos.length ? `<ul class="item-list">${todos.map(App.todoItem).join('')}</ul>` : ''}
         <input class="input quick" data-enter="todo-add-today" data-keep="home-todo" placeholder="${esc(t('task.todoPh'))}">

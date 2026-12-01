@@ -32,6 +32,7 @@
     return `<li class="item ${x.done ? 'done' : ''}">
       <input type="checkbox" class="check" data-change="todo-toggle" data-id="${x.id}" ${x.done ? 'checked' : ''} aria-label="${esc(x.text)}">
       <span class="txt" data-act="todo-edit" data-id="${x.id}">${esc(x.text)}</span>${meta}
+      ${!x.done ? `<button class="icon-btn hover-only to-tomorrow" data-act="todo-later" data-id="${x.id}" title="${t('task.later')}" aria-label="${t('task.later')}">${svg('later')}</button>` : ''}
       <button class="icon-btn hover-only" data-act="todo-del" data-id="${x.id}" aria-label="${t('c.delete')}">${svg('x')}</button>
     </li>`;
   };
@@ -99,6 +100,7 @@
             <button class="btn primary" data-act="todo-add">${t('c.add')}</button>
           </div>
           ${list.length ? `<ul class="item-list">${list.map(App.todoItem).join('')}</ul>` : `<p class="empty">${t('task.empty')}</p>`}
+          ${f === 'today' && list.some((x) => !x.done) ? `<button class="btn ghost small" data-act="todo-later-all">${svg('later')}${t('task.laterAll')}</button>` : ''}
           ${f === 'done' && list.length ? `<button class="btn ghost small" data-act="todo-clear">${t('task.clearDone')}</button>` : ''}
         </div>
         <div class="card">
@@ -118,6 +120,19 @@
 
   const findTodo = (d, id) => d.todos.find((x) => x.id === id);
   Object.assign(App.A, {
+    // 내일로 미루기 (하나 / 오늘 남은 것 전부)
+    'todo-later': (el) => {
+      const tm = addDays(todayStr(), 1);
+      App.update((d) => { const x = d.todos.find((y) => y.id === el.dataset.id); if (x) x.date = tm; });
+      App.toast(t('task.laterDone', { n: 1 }));
+    },
+    'todo-later-all': () => {
+      const tm = addDays(todayStr(), 1);
+      const ids = App.todayTodos().filter((x) => !x.done).map((x) => x.id);
+      if (!ids.length) return;
+      App.update((d) => { d.todos.forEach((x) => { if (ids.includes(x.id)) x.date = tm; }); });
+      App.toast(t('task.laterDone', { n: ids.length }));
+    },
     'todo-del': (el) => App.update((d) => { d.todos = d.todos.filter((x) => x.id !== el.dataset.id); }),
     'todo-edit': (el) => {
       const id = el.dataset.id;

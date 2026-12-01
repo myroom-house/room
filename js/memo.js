@@ -45,6 +45,7 @@
         ${App.dueBadge(m)}
         <label class="icon-btn due-btn" title="${t('memo.setDue')}">${svg('calendar')}<input type="date" value="${esc(m.due || '')}" data-change="memo-due" data-id="${m.id}"></label>
         ${m.due ? `<button class="icon-btn" data-act="memo-due-clear" data-id="${m.id}" title="${t('memo.clearDue')}">${svg('x')}</button>` : ''}
+        <button class="icon-btn memo-done-btn ${allDone(m) && !m.doneAt ? 'ready' : ''}" data-act="memo-done" data-id="${m.id}" title="${m.doneAt ? t('memo.undone') : t('memo.done')}" aria-label="${m.doneAt ? t('memo.undone') : t('memo.done')}">${svg(m.doneAt ? 'undo' : 'check')}</button>
         <button class="icon-btn ${m.pinned ? 'on' : ''}" data-act="memo-pin" data-id="${m.id}" title="${m.pinned ? t('memo.unpin') : t('memo.pin')}" aria-pressed="${!!m.pinned}">${svg('pin')}</button>
         <button class="icon-btn" data-act="memo-edit-open" data-id="${m.id}" title="${t('c.edit')}" aria-label="${t('c.edit')}">${svg('edit')}</button>
         <button class="icon-btn" data-act="memo-copy" data-id="${m.id}" title="${t('c.copy')}">${svg('copy')}</button>
@@ -59,14 +60,18 @@
     const q = ui.memoQ.trim().toLowerCase();
     const f = ui.memoFilter;
     let all = [...App.D.memos].filter((m) => !q || textOf(m).toLowerCase().includes(q));
+    const doneCount = App.D.memos.filter((m) => m.doneAt).length;
+    all = all.filter((m) => (f === 'done' ? !!m.doneAt : !m.doneAt));
+    if (f === 'done') all.sort((a, b) => String(b.doneAt).localeCompare(String(a.doneAt)));
     if (f === 'due') all = all.filter((m) => m.due).sort((a, b) => a.due.localeCompare(b.due));
     else all.sort((a, b) => created(b).localeCompare(created(a)));
     if (f === 'check') all = all.filter((m) => m.kind === 'check');
-    const pinned = f === 'due' ? [] : all.filter((m) => m.pinned);
-    const rest = f === 'due' ? all : all.filter((m) => !m.pinned);
+    const pinned = f === 'due' || f === 'done' ? [] : all.filter((m) => m.pinned);
+    const rest = f === 'due' || f === 'done' ? all : all.filter((m) => !m.pinned);
     const td = todayStr(), yd = addDays(td, -1);
     const groups = [];
     if (f === 'due') groups.push({ label: t('memo.byDue'), items: rest });
+    else if (f === 'done') groups.push({ label: '', items: rest });
     else for (const m of rest) {
       const d = dayOf(created(m));
       const label = d === td ? t('c.today') : d === yd ? t('c.yesterday') : (d ? fmt(d, { month: 'long', day: 'numeric', weekday: 'short' }) : '');
@@ -88,10 +93,11 @@
         <textarea class="capture-input" rows="2" data-enter="memo-add" data-keep="memo-add" placeholder="${esc(check ? t('memo.checkPh') : t('memo.capturePh'))}"></textarea>
         <div class="capture-foot"><span class="muted small">${check ? t('memo.checkHint') : t('memo.captureHint')}</span><button class="btn primary small" data-act="memo-add">${t('c.save')}</button></div>
       </div>
-      <div class="toolbar"><div class="seg">${[['all', t('memo.f.all')], ['check', t('memo.f.check')], ['due', t('memo.f.due')]].map(([k, l]) => `<button data-act="memo-filter" data-v="${k}" aria-pressed="${f === k}">${l}</button>`).join('')}</div></div>
+      <div class="toolbar"><div class="seg">${[['all', t('memo.f.all')], ['check', t('memo.f.check')], ['due', t('memo.f.due')], ['done', t('memo.f.done') + (doneCount ? ` ${doneCount}` : '')]].map(([k, l]) => `<button data-act="memo-filter" data-v="${k}" aria-pressed="${f === k}">${l}</button>`).join('')}</div>
+        ${f === 'done' && all.length ? `<button class="btn ghost small" data-act="memo-done-clear">${svg('trash')}${t('memo.doneClear')}</button>` : ''}</div>
       ${pinned.length ? `<h3 class="group-label">${t('memo.pinned')}</h3><ul class="memo-list">${pinned.map(memoItem).join('')}</ul>` : ''}
-      ${groups.filter((g) => g.items.length).map((g) => `<h3 class="group-label">${esc(g.label)}</h3><ul class="memo-list">${g.items.map(memoItem).join('')}</ul>`).join('')}
-      ${!all.length ? `<p class="empty center">${t(q ? 'c.noResult' : 'memo.empty')}</p>` : ''}
+      ${groups.filter((g) => g.items.length).map((g) => `${g.label ? `<h3 class="group-label">${esc(g.label)}</h3>` : ''}<ul class="memo-list">${g.items.map(memoItem).join('')}</ul>`).join('')}
+      ${!all.length ? `<p class="empty center">${t(q ? 'c.noResult' : f === 'done' ? 'memo.doneEmpty' : 'memo.empty')}</p>` : ''}
     </section>`;
   };
 
@@ -127,6 +133,17 @@
         if (!x.items.length && !(x.body || '').trim()) { d.memos = d.memos.filter((y) => y.id !== id); gone = true; }
       });
       App.toast(t('memo.movedToday', { n: moving.length }) + (gone ? ' ' + t('memo.emptyRemoved') : ''));
+    },
+    'memo-done': (el) => {
+      let now = false;
+      App.update((d) => { const x = findM(d, el.dataset.id); if (!x) return; if (x.doneAt) delete x.doneAt; else { x.doneAt = nowISO(); now = true; } x.updatedAt = nowISO(); });
+      App.toast(now ? t('memo.doneMoved') : t('memo.undoneMoved'));
+    },
+    'memo-done-clear': async () => {
+      const n = App.D.memos.filter((m) => m.doneAt).length;
+      if (!n || !(await App.confirmBox(t('memo.doneClearConfirm', { n })))) return;
+      App.update((d) => { d.memos = d.memos.filter((m) => !m.doneAt); });
+      App.toast(t('c.deleted'));
     },
     'memo-item-del': (el) => App.update((d) => { const m = findM(d, el.dataset.id); if (m) m.items = m.items.filter((i) => i.id !== el.dataset.i); }),
     'memo-del': async (el) => {

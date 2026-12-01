@@ -921,5 +921,17 @@ window.I18N = {
   'theme.onTip': '테마 끄기 (꾸밈 없는 화면, 홈 스티커·디데이 숨김)',
   'theme.offTip': '테마 다시 켜기',
   'theme.offToast': '테마를 껐어요. 홈 스티커랑 디데이도 잠깐 숨겼어요',
-  'theme.onToast': '테마를 다시 켰어요'
+  'theme.onToast': '테마를 다시 켰어요',
+  'task.later': '내일로 미루기',
+  'task.laterAll': '남은 일 전부 내일로',
+  'task.laterShort': '남은 일 내일로',
+  'task.laterDone': '{n}개를 내일로 미뤘어요',
+  'memo.f.done': '완료',
+  'memo.done': '완료로 옮기기',
+  'memo.undone': '다시 꺼내기',
+  'memo.doneMoved': '완료 칸으로 옮겼어요',
+  'memo.undoneMoved': '다시 메모로 꺼냈어요',
+  'memo.doneClear': '완료한 메모 모두 지우기',
+  'memo.doneClearConfirm': '완료한 메모 {n}개를 모두 지울까요?',
+  'memo.doneEmpty': '아직 완료한 메모가 없어요'
 };
