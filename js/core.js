@@ -229,7 +229,9 @@
   App.renderProfile = renderProfile;
 
   function renderNav() {
-    $('#nav').innerHTML = App.NAV.map(([sec, items]) => items.filter(App.on)).filter((items) => items.length).map((items) =>
+    const ord = App.D.settings.navOrder || [];
+    const rank = (v) => { const i = ord.indexOf(v); return i < 0 ? 999 : i; };
+    $('#nav').innerHTML = App.NAV.map(([sec, items]) => items.filter(App.on).map((v, i) => [v, i]).sort((x, y) => (rank(x[0]) - rank(y[0])) || (x[1] - y[1])).map((x) => x[0])).filter((items) => items.length).map((items) =>
       `<div class="nav-group">` + items.map((v) => `<button type="button" data-act="nav" data-view="${v}" ${App.ui.view === v ? 'aria-current="page"' : ''}>${App.svg(v)}<span>${t('nav.' + v)}</span></button>`).join('') + `</div>`
     ).join('');
     // 사용 가이드 (새 창)

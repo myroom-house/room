@@ -952,5 +952,6 @@ window.I18N = {
   'tm.moved': '{d}로 옮겼어요',
   'tm.newCat': '카테고리 추가',
   'tm.catN': '카테고리 {n}',
-  'tm.catDelConfirm': '"{c}" 카테고리를 지울까요? 안에 있는 할 일 {n}개는 첫 번째 카테고리로 옮겨져요.'
+  'tm.catDelConfirm': '"{c}" 카테고리를 지울까요? 안에 있는 할 일 {n}개는 첫 번째 카테고리로 옮겨져요.',
+  'nav.sorted': '메뉴 순서를 바꿨어요'
 };

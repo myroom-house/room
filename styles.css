@@ -1426,3 +1426,7 @@ body.tm-dragging, body.tm-dragging * { cursor: grabbing !important; user-select:
   .tm-cal { position: static; }
   .tm-hint { display: none; }
 }
+/* 메뉴 순서 바꾸기 */
+#nav .nav-group > button[data-view] { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+#nav .nav-group > button.nav-lift { background: var(--paper); box-shadow: 0 6px 18px rgba(0,0,0,.14), 0 0 0 2px var(--accent); transform: scale(1.03); position: relative; z-index: 3; cursor: grabbing; }
+body.nav-sorting, body.nav-sorting * { cursor: grabbing !important; }
