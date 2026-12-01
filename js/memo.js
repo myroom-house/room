@@ -225,20 +225,26 @@
       App.closeModal();
       App.toast(t('c.saved'));
     },
+    // 빠른 할 일: 어디서든 오늘 할 일 바로 넣기 (카테고리 고르기)
     'quick-memo': () => {
+      const cats = (App.D.todoCats && App.D.todoCats.length) ? App.D.todoCats : [{ id: 'tc-main', name: t('tm.defaultCat'), color: '#5b7cfa' }];
+      if (!App.ui.qtCat || !cats.some((c) => c.id === App.ui.qtCat)) App.ui.qtCat = cats[0].id;
       App.openModal(`
-        <h3 class="modal-title">${t('memo.quick')}</h3>
-        <textarea class="input capture-modal" rows="4" data-enter="quick-memo-save" placeholder="${esc(t('memo.capturePh'))}" autofocus></textarea>
-        <div class="modal-actions"><span class="muted small">${t('memo.captureHint')}</span>
-          <div class="row"><button class="btn" data-act="modal-close">${t('c.cancel')}</button><button class="btn primary" data-act="quick-memo-save">${t('c.save')}</button></div></div>`, null, 'small');
+        <h3 class="modal-title">${t('tm.quick')}</h3>
+        <input class="input capture-modal" data-enter="quick-memo-save" placeholder="${esc(t('tm.quickPh'))}" autofocus>
+        <div class="qt-cats">${cats.map((c) => `<button type="button" class="tm-cat-pill qt-cat" style="--c:${App.safeColor(c.color)}" data-act="qt-cat" data-id="${c.id}" aria-pressed="${App.ui.qtCat === c.id}"><i></i><b>${esc(c.name)}</b></button>`).join('')}</div>
+        <div class="modal-actions"><span class="muted small">${t('tm.quickHint')}</span>
+          <div class="row"><button class="btn" data-act="modal-close">${t('c.cancel')}</button><button class="btn primary" data-act="quick-memo-save">${t('c.add')}</button></div></div>`, null, 'small');
+      const i = App.$('.capture-modal'); if (i) i.focus();
     },
+    'qt-cat': (el) => { App.ui.qtCat = el.dataset.id; App.$$('.qt-cat').forEach((b) => b.setAttribute('aria-pressed', b.dataset.id === App.ui.qtCat)); const i = App.$('.capture-modal'); if (i) i.focus(); },
     'quick-memo-save': () => {
       const el = App.$('.capture-modal');
-      if (el && el.value.trim()) {
-        App.silent((d) => d.memos.push({ id: uid(), kind: 'text', title: '', body: el.value.trim(), items: [], due: '', pinned: false, createdAt: nowISO(), updatedAt: nowISO() }));
-        App.closeModal();
-        App.toast(t('memo.savedQuick'));
-      } else App.closeModal();
+      const text = el && el.value.trim();
+      if (!text) { App.closeModal(); return; }
+      App.update((d) => d.todos.push({ id: uid(), text, done: false, date: todayStr(), cat: App.ui.qtCat || '', createdAt: nowISO(), updatedAt: nowISO() }));
+      el.value = ''; el.focus();
+      App.toast(t('tm.quickSaved'));
     }
   });
   Object.assign(App.C, {

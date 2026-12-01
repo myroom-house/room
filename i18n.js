@@ -953,5 +953,9 @@ window.I18N = {
   'tm.newCat': '카테고리 추가',
   'tm.catN': '카테고리 {n}',
   'tm.catDelConfirm': '"{c}" 카테고리를 지울까요? 안에 있는 할 일 {n}개는 첫 번째 카테고리로 옮겨져요.',
-  'nav.sorted': '메뉴 순서를 바꿨어요'
+  'nav.sorted': '메뉴 순서를 바꿨어요',
+  'tm.quick': '빠른 할 일',
+  'tm.quickPh': '오늘 할 일을 적어요',
+  'tm.quickHint': 'Enter로 추가 · 계속 적을 수 있어요',
+  'tm.quickSaved': '오늘 할 일에 넣었어요'
 };
