@@ -969,5 +969,16 @@ window.I18N = {
   'tm.catHomeOffTip': '카테고리 편집에서 홈에 보이게 바꿀 수 있어요',
   'home.arrange': '위젯 배치',
   'home.arrangeHint': '위젯을 끌어서 원하는 자리에 놓아요',
-  'home.arrangeDone': '다 했어요'
+  'home.arrangeDone': '다 했어요',
+  'dk.tab.link': '링크',
+  'dk.type.link': '링크',
+  'dk.linkHint': '링크를 붙여넣으면 게시물·영상이 그대로 보여요. 종이 위에 링크만 복사해서 붙여넣어도 돼요',
+  'dk.linkX': 'X(트위터) 게시물 → 게시물 그대로',
+  'dk.linkYt': '유튜브 → 영상',
+  'dk.linkCard': '그 밖의 링크 → 제목·사진 카드',
+  'dk.linkBad': 'https:// 로 시작하는 링크를 넣어주세요',
+  'dk.linkOpen': '링크 열기 ↗',
+  'dk.linkWidth': '너비',
+  'dk.linkTitle': '카드 제목',
+  'dk.linkPlayHint': '편집 중엔 끌어서 옮기기만 돼요. 완료하고 나면 영상 재생·게시물 보기를 할 수 있어요. 이미지로 저장할 때는 게시물·영상이 빠질 수 있어요'
 };

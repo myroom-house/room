@@ -153,7 +153,61 @@
   }
 
   /* ---------- 항목 그리기 ---------- */
+  /* ---------- 링크 (X 게시물·유튜브·일반 링크 카드) ---------- */
+  const xId = (u) => { const m = /(?:twitter\.com|x\.com)\/[^/]+\/status(?:es)?\/(\d+)/i.exec(u || ''); return m ? m[1] : ''; };
+  const ytId = (u) => { const m = /(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/))([\w-]{11})/i.exec(u || ''); return m ? m[1] : ''; };
+  const hostOf = (u) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } };
+  const isUrl = (s) => /^https?:\/\/\S+$/i.test((s || '').trim());
+  function linkInner(it) {
+    const u = App.safeUrl(it.url);
+    if (it.kind === 'x' && xId(u)) {
+      return `<div class="dk-link lk-x"><iframe src="https://platform.twitter.com/embed/Tweet.html?id=${xId(u)}&dnt=true&lang=ko" style="height:${it.h || 560}px" loading="lazy" title="X" allowfullscreen data-lk="${it.id}"></iframe><span class="dk-link-shield"></span></div>`;
+    }
+    if (it.kind === 'yt' && ytId(u)) {
+      return `<div class="dk-link lk-yt"><iframe src="https://www.youtube-nocookie.com/embed/${ytId(u)}?rel=0" loading="lazy" title="YouTube" allow="accelerometer; autoplay; clipboard-write; encrypted-media; picture-in-picture" allowfullscreen></iframe><span class="dk-link-shield"></span></div>`;
+    }
+    const img = App.safeImg(it.img);
+    return `<a class="dk-link lk-card" href="${esc(u)}" target="_blank" rel="noopener noreferrer">
+      ${img ? `<span class="lk-img"><img src="${esc(img)}" alt="" referrerpolicy="no-referrer" loading="lazy"></span>` : ''}
+      <span class="lk-body"><b>${esc(it.title || hostOf(u) || u)}</b>${it.desc ? `<span class="lk-desc">${esc(it.desc)}</span>` : ''}<span class="lk-host">${it.logo ? `<img src="${esc(App.safeImg(it.logo))}" alt="" referrerpolicy="no-referrer">` : ''}${esc(it.site || hostOf(u))}</span></span>
+      <span class="dk-link-shield"></span></a>`;
+  }
+  async function addLink(url) {
+    url = (url || '').trim();
+    if (!isUrl(url)) { App.toast(t('dk.linkBad')); return; }
+    const kind = xId(url) ? 'x' : ytId(url) ? 'yt' : 'card';
+    const base = { type: 'link', url, kind, r: 0, w: kind === 'x' ? 400 : kind === 'yt' ? 480 : 420 };
+    if (kind !== 'card') { addItem(base); return; }
+    const it = addItem(Object.assign(base, { title: hostOf(url) }));
+    // 제목·설명·대표 이미지 가져오기 (실패해도 주소 카드는 그대로)
+    try {
+      const r = await fetch('https://api.microlink.io/?url=' + encodeURIComponent(url));
+      const j = await r.json();
+      if (j && j.status === 'success' && j.data && it) {
+        const d = j.data;
+        Object.assign(it, { title: (d.title || '').slice(0, 120) || it.title, desc: (d.description || '').slice(0, 160), img: d.image && d.image.url || '', logo: d.logo && d.logo.url || '', site: d.publisher || '' });
+        touch(); renderItems();
+      }
+    } catch (e) { /* 그대로 */ }
+  }
+  // X 게시물은 내용 길이에 맞춰 높이가 바뀌어요
+  window.addEventListener('message', (ev) => {
+    if (!/platform\.twitter\.com$/.test((() => { try { return new URL(ev.origin).hostname; } catch (e) { return ''; } })())) return;
+    let d = ev.data;
+    try { if (typeof d === 'string') d = JSON.parse(d); } catch (e) { return; }
+    const m = d && d['twttr.embed'];
+    if (!m || m.method !== 'twttr.private.resize' || !m.params || !m.params[0]) return;
+    const h = Math.ceil(m.params[0].height);
+    document.querySelectorAll('iframe[data-lk]').forEach((f) => {
+      if (f.contentWindow !== ev.source || !h) return;
+      f.style.height = h + 'px';
+      const e = cur(); const it = e && e.items.find((i) => i.id === f.dataset.lk);
+      if (it && it.h !== h) { it.h = h; App.silent(() => {}); }
+    });
+  });
+
   function itemInner(it) {
+    if (it.type === 'link') return linkInner(it);
     if (it.type === 'emoji') return `<span class="dk-emoji" style="font-size:${Math.round(it.w * 0.86)}px">${esc(it.emoji)}</span>`;
     if (it.type === 'sticker') return `<img data-asset="${esc(it.assetId)}" alt="" draggable="false">`;
     if (it.type === 'photo') {
@@ -249,6 +303,11 @@
           <label><span class="label">${t('dk.posX')}</span>${rangeRow('dk-item-num', 'px', 0, 100, 1, it.px == null ? 50 : it.px, '%')}</label>
           <label><span class="label">${t('dk.posY')}</span>${rangeRow('dk-item-num', 'py', 0, 100, 1, it.py == null ? 50 : it.py, '%')}</label>
         </div>`;
+    } else if (it.type === 'link') {
+      extra = `<div class="row gap-xs wrap"><a class="btn small" href="${esc(App.safeUrl(it.url))}" target="_blank" rel="noopener noreferrer">${t('dk.linkOpen')}</a></div>
+        <label><span class="label">${t('dk.linkWidth')}</span>${rangeRow('dk-item-num', 'w', 200, 680, 10, it.w, 'px')}</label>
+        ${it.kind === 'card' ? `<label class="field"><span class="label">${t('dk.linkTitle')}</span><input class="input" maxlength="120" value="${esc(it.title || '')}" data-input="dk-link-title"></label>` : ''}
+        <p class="hint" style="margin:0">${t('dk.linkPlayHint')}</p>`;
     } else if (it.type === 'tpl') {
       extra = `<span class="label">${t('dk.tplColor')}</span><div class="colors">${TPL_COLORS.map((c) => `<button type="button" class="color-dot" style="background:${c}" data-act="dk-item-set" data-k="color" data-v="${c}" aria-pressed="${it.color === c}" aria-label="${c}"></button>`).join('')}</div>
         <p class="hint" style="margin:0">${t('dk.tplLockHint')}</p>`;
@@ -274,7 +333,7 @@
 
   /* ---------- 도구 상자 ---------- */
   function toolbox(e) {
-    const tabs = ['sticker', 'photo', 'text', 'tpl', 'tape', 'body', 'paper'];
+    const tabs = ['sticker', 'photo', 'text', 'link', 'tpl', 'tape', 'body', 'paper'];
     let body = '';
     if (ui.dkTab === 'sticker') {
       body = `
@@ -295,6 +354,12 @@
         <div class="tpl-grid">${TPLS.map((k) => `<button type="button" class="tpl-pick" data-act="dk-add-tpl" data-v="${k}"><span class="tpl-mini">${tplSVG({ kind: k, color: '#9a8f80', month: e.date.slice(0, 7) })}</span><small>${t('dk.tpl.' + k)}</small></button>`).join('')}</div>
         <p class="hint">${t('dk.tplHint')}</p>
         ${mine.length ? `<span class="label">${t('dk.tplMine')}</span><ul class="mini-list">${mine.map((m) => `<li><span>${t('dk.tpl.' + m.kind)}</span><span class="row gap-xs"><button class="btn small" data-act="dk-tpl-lock" data-id="${m.id}">${m.lock ? t('dk.tplUnlock') : t('dk.tplRelock')}</button><button class="btn small ghost" data-act="dk-tpl-del" data-id="${m.id}">${t('c.delete')}</button></span></li>`).join('')}</ul>` : ''}
+      </div>`;
+    } else if (ui.dkTab === 'link') {
+      body = `<div class="tb-sec">
+        <p class="hint" style="margin-top:0">${t('dk.linkHint')}</p>
+        <div class="add-row"><input class="input" id="dkLinkUrl" data-enter="dk-add-link" placeholder="https://..." inputmode="url"><button class="btn primary" data-act="dk-add-link">${t('c.add')}</button></div>
+        <ul class="lk-kinds"><li>${t('dk.linkX')}</li><li>${t('dk.linkYt')}</li><li>${t('dk.linkCard')}</li></ul>
       </div>`;
     } else if (ui.dkTab === 'tape') {
       body = `<div class="tb-sec"><div class="tape-list">${TAPE_COLORS.flatMap((c, ci) => TAPES.filter((_, pi) => (ci + pi) % 2 === 0 || pi === 0).map((p) => `<button type="button" class="tape-pick wide" data-act="dk-add-tape" data-p="${p}" data-c="${c}"><span class="dk-tape tape-${p}" style="--tc:${c}"></span></button>`)).join('')}</div></div>`;
@@ -655,6 +720,8 @@
     App.ui.view === 'diary' ? App.renderMain() : App.go('diary');
     return e;
   }
+  App.K['dk-add-link'] = () => App.A['dk-add-link']();
+  App.I['dk-link-title'] = (el) => { const e = cur(); const it = e && e.items.find((i) => i.id === ui.dkSel); if (it) { it.title = el.value; touch(); const b = document.querySelector(`[data-iid="${it.id}"] .lk-body b`); if (b) b.textContent = el.value; } };
   App.I['bk-cover-title'] = (el) => setCover({ title: el.value }, false);
   App.I['bk-cover-color-in'] = (el) => setCover({ color: el.value }, false);
   App.I['bk-title-color-in'] = (el) => setCover({ titleColor: el.value }, false);
@@ -908,6 +975,7 @@
       return;
     }
     const text = cd.getData('text/plain');
+    if (isUrl(text)) { ev.preventDefault(); addLink(text); return; }
     if (text && text.trim()) {
       ev.preventDefault();
       const e = cur();
@@ -1077,6 +1145,7 @@
     'dk-mode': (el) => { ui.dkMode = el.dataset.v; if (ui.dkMode === 'write') ui.dkSel = null; App.renderMain(); },
     'dk-tab': (el) => { ui.dkTab = el.dataset.v; App.renderMain(); },
     'dk-add-sticker': (el) => { const s = D().stickers.find((x) => x.id === el.dataset.id); if (s) addItem({ type: 'sticker', assetId: s.assetId, w: 140, r: rand(-8, 8) }); },
+    'dk-add-link': () => { const i = App.$('#dkLinkUrl'); if (!i) return; const v = i.value; i.value = ''; addLink(v); },
     'dk-add-tape': (el) => addItem({ type: 'tape', pattern: el.dataset.p, color: el.dataset.c, w: 220, r: rand(-10, 10) }),
     'dk-add-text': (el) => {
       const e = cur();
