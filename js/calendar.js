@@ -87,7 +87,6 @@
           return `<span class="chip ev-drag${span}" data-eid="${e.id}" style="--c:${App.eventColor(e)}" title="${esc(e.title + (multi ? ' · ' + App.evRange(e) : '') + ' — ' + t('cal.dragHint'))}">${label}</span>`;
         }),
         ...App.ddaysOn(s).map((x) => `<span class="chip dd" style="--c:${App.safeColor(x.color)}">${esc(x.title)}</span>`),
-        ...(App.on('tasks') ? D.todos.filter((x) => x.date === s).map((x) => `<span class="chip todo ${x.done ? 'done' : ''}">${esc(x.text)}</span>`) : []),
         ...memosDue(s).map((x) => `<span class="chip todo memo-due">📝 ${esc(memoTitle(x))}</span>`)
       ];
       const di = App.on('diary') ? D.diary.find((x) => x.date === s) : null;
@@ -99,7 +98,6 @@
 
     const sel = ui.calSel;
     const selEvents = visibleEvents(sel);
-    const selTodos = D.todos.filter((x) => x.date === sel);
     const selDiary = D.diary.find((x) => x.date === sel);
     const selDd = App.ddaysOn(sel);
     const selMemos = memosDue(sel);
@@ -130,11 +128,6 @@
             <label class="ev-end-row"><span class="muted small">${t('cal.until')}</span><input type="date" class="input small" id="eventEnd" data-keep="event-end" min="${sel}" value="${ui.calEnd && ui.calEnd > sel ? ui.calEnd : ''}"></label>
             <div class="cat-pick">${cats().map((c) => `<button type="button" class="cat-chip" style="--c:${App.safeColor(c.color)}" data-act="event-cat" data-id="${c.id}" aria-pressed="${ui.calCat === c.id}"><i></i>${esc(c.name)}</button>`).join('')}</div>
           </div>
-          ${App.on('tasks') ? `<div class="day-sec">
-            <span class="label">${t('cal.todos')}</span>
-            ${selTodos.length ? `<ul class="item-list">${selTodos.map(App.todoItem).join('')}</ul>` : ''}
-            <input class="input quick" data-enter="todo-add-day" data-keep="day-todo" placeholder="${esc(t('task.todoPh'))}">
-          </div>` : ''}
           ${selMemos.length ? `<div class="day-sec"><span class="label">${t('cal.memoDue')}</span><ul class="item-list">${selMemos.map((x) => `<li class="item"><span class="txt">📝 ${esc(memoTitle(x))}</span></li>`).join('')}</ul></div>` : ''}
           ${App.on('diary') ? `<div class="day-sec">
             <span class="label">${t('cal.diary')}</span>
