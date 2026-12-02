@@ -251,11 +251,53 @@
   document.addEventListener('pointerup', tEnd);
   document.addEventListener('pointercancel', tEnd);
 
+  /* 카테고리 순서 바꾸기 — 목록의 카테고리 이름이나 편집 창의 ⋮⋮ 를 끌어요 */
+  let cdrag = null;
+  function saveCatOrder(ids) {
+    App.update((d) => { d.todoCats.sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id)); d.todoCats.forEach((c) => { c.updatedAt = nowISO(); }); });
+  }
+  document.addEventListener('pointerdown', (ev) => {
+    if (ev.button > 0) return;
+    const grip = ev.target.closest && ev.target.closest('.tm-cat-grip');
+    const pill = !grip && App.ui.view === 'tasks' && ev.target.closest && ev.target.closest('.tm-group[data-tcat] .tm-cat-pill');
+    if (!grip && !pill) return;
+    const item = grip ? grip.closest('.tm-cat-row') : pill.closest('.tm-group');
+    if (grip) ev.preventDefault();
+    cdrag = { item, box: item.parentElement, sel: grip ? '.tm-cat-row' : '.tm-group[data-tcat]', sy: ev.clientY, on: !!grip, modal: !!grip };
+    if (grip) item.classList.add('cat-lift');
+  });
+  document.addEventListener('pointermove', (ev) => {
+    if (!cdrag) return;
+    if (!cdrag.on) { if (Math.abs(ev.clientY - cdrag.sy) < 8) return; cdrag.on = true; cdrag.item.classList.add('cat-lift'); document.body.classList.add('tm-dragging'); }
+    ev.preventDefault();
+    const sibs = [...cdrag.box.querySelectorAll(':scope > ' + cdrag.sel)];
+    const me = sibs.indexOf(cdrag.item);
+    for (const b of sibs) {
+      if (b === cdrag.item) continue;
+      const r = b.getBoundingClientRect(), mid = r.top + r.height / 2, bi = sibs.indexOf(b);
+      if (bi < me && ev.clientY < mid) { cdrag.box.insertBefore(cdrag.item, b); break; }
+      if (bi > me && ev.clientY > mid) { cdrag.box.insertBefore(cdrag.item, b.nextSibling); break; }
+    }
+  }, { passive: false });
+  const cEnd = () => {
+    if (!cdrag) return;
+    const d = cdrag; cdrag = null;
+    d.item.classList.remove('cat-lift'); document.body.classList.remove('tm-dragging');
+    if (!d.on) return;
+    if (!d.modal) { const sw = (e) => { e.stopPropagation(); e.preventDefault(); }; document.addEventListener('click', sw, { capture: true, once: true }); setTimeout(() => document.removeEventListener('click', sw, { capture: true }), 0); }
+    const ids = [...d.box.querySelectorAll(':scope > ' + d.sel)].map((x) => x.dataset.cid || x.dataset.tcat);
+    saveCatOrder(ids);
+    if (d.modal) catsModal();
+  };
+  document.addEventListener('pointerup', cEnd);
+  document.addEventListener('pointercancel', cEnd);
+
   /* 카테고리 편집 창 */
   function catsModal() {
     const cats = tcats();
     App.openModal(`<h3 class="modal-title">${t('tm.editCats')}</h3>
-      <div class="tm-cat-edit">${cats.map((c) => `<div class="tm-cat-row">
+      <p class="hint" style="margin:0 0 8px">${t('tm.catOrderHint')}</p>
+      <div class="tm-cat-edit" id="tmCatEdit">${cats.map((c) => `<div class="tm-cat-row" data-cid="${c.id}"><span class="tm-cat-grip" title="${t('tm.catDrag')}" aria-label="${t('tm.catDrag')}">⋮⋮</span>
         <div class="color-row">${TCAT_COLORS.map((x) => `<button type="button" class="swatch ${c.color === x ? 'on' : ''}" style="--c:${x}" data-act="tm-cat-color" data-id="${c.id}" data-v="${x}" aria-label="${x}"></button>`).join('')}</div>
         <div class="row gap-xs"><input class="input" maxlength="20" value="${esc(c.name)}" data-input="tm-cat-name" data-id="${c.id}">
         ${cats.length > 1 ? `<button class="icon-btn" data-act="tm-cat-del" data-id="${c.id}" aria-label="${t('c.delete')}">${svg('trash')}</button>` : ''}</div>
