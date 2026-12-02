@@ -84,7 +84,7 @@
           const st = s === e.date, en = s === endOf(e);
           const span = multi ? ` span ${st ? 'span-s' : ''} ${en ? 'span-e' : ''} ${!st && weekStart ? 'span-w' : ''} ${!en && weekEnd ? 'span-we' : ''}` : '';
           const label = !multi || st || weekStart ? esc(e.title) : '&nbsp;';
-          return `<span class="chip ev-drag${span}" data-eid="${e.id}" style="--c:${App.eventColor(e)}" title="${esc(e.title + (multi ? ' · ' + App.evRange(e) : '') + ' — ' + t('cal.dragHint'))}">${label}</span>`;
+          return `<span class="chip ev-drag${span}" data-act="event-edit" data-id="${e.id}" data-eid="${e.id}" style="--c:${App.eventColor(e)}" title="${esc(e.title + (multi ? ' · ' + App.evRange(e) : '') + ' — ' + t('cal.chipHint'))}">${label}</span>`;
         }),
         ...App.ddaysOn(s).map((x) => `<span class="chip dd" style="--c:${App.safeColor(x.color)}">${esc(x.title)}</span>`),
         ...memosDue(s).map((x) => `<span class="chip todo memo-due">📝 ${esc(memoTitle(x))}</span>`)
@@ -123,7 +123,7 @@
           ${selDd.length ? `<div class="day-sec">${selDd.map((x) => `<span class="pill" style="--c:${App.safeColor(x.color)}">${esc(x.title)} · ${esc(App.ddayInfo(x).label)}</span>`).join(' ')}</div>` : ''}
           <div class="day-sec">
             <span class="label">${t('cal.events')}</span>
-            ${selEvents.length ? `<ul class="item-list">${selEvents.map((e) => `<li class="item ev-drag" data-eid="${e.id}" title="${esc(t('cal.dragHint'))}"><span class="dot" style="background:${App.eventColor(e)}"></span><span class="txt">${esc(e.title)}${catOf(e) ? ` <span class="muted small">${esc(catOf(e).name)}</span>` : ''}${App.evRange(e) ? `<span class="ev-range">${App.evRange(e)}</span>` : ''}</span><button class="icon-btn hover-only" data-act="event-edit" data-id="${e.id}" aria-label="${t('c.edit')}" title="${t('cal.editEvent')}">${svg('edit')}</button><button class="icon-btn hover-only" data-act="event-del" data-id="${e.id}" aria-label="${t('c.delete')}">${svg('x')}</button></li>`).join('')}</ul>` : ''}
+            ${selEvents.length ? `<ul class="item-list">${selEvents.map((e) => `<li class="item ev-drag" data-eid="${e.id}" title="${esc(t('cal.dragHint'))}"><span class="dot" style="background:${App.eventColor(e)}"></span><span class="txt ev-txt" data-act="event-edit" data-id="${e.id}">${esc(e.title)}${catOf(e) ? ` <span class="muted small">${esc(catOf(e).name)}</span>` : ''}${App.evRange(e) ? `<span class="ev-range">${App.evRange(e)}</span>` : ''}</span><button class="icon-btn hover-only" data-act="event-edit" data-id="${e.id}" aria-label="${t('c.edit')}" title="${t('cal.editEvent')}">${svg('edit')}</button><button class="icon-btn hover-only" data-act="event-del" data-id="${e.id}" aria-label="${t('c.delete')}">${svg('x')}</button></li>`).join('')}</ul>` : ''}
             <div class="add-row"><input class="input" data-enter="event-add" data-keep="event-add" id="eventTitle" placeholder="${esc(t('cal.eventPh'))}"><button class="btn primary" data-act="event-add">${t('c.add')}</button></div>
             <label class="ev-end-row"><span class="muted small">${t('cal.until')}</span><input type="date" class="input small" id="eventEnd" data-keep="event-end" min="${sel}" value="${ui.calEnd && ui.calEnd > sel ? ui.calEnd : ''}"></label>
             <div class="cat-pick">${cats().map((c) => `<button type="button" class="cat-chip" style="--c:${App.safeColor(c.color)}" data-act="event-cat" data-id="${c.id}" aria-pressed="${ui.calCat === c.id}"><i></i>${esc(c.name)}</button>`).join('')}</div>

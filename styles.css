@@ -1477,3 +1477,4 @@ body.nav-sorting, body.nav-sorting * { cursor: grabbing !important; }
 .tm-cat-grip { grid-row: 1 / span 3; align-self: center; cursor: grab; color: var(--ink-soft); font-size: 16px; letter-spacing: -2px; padding: 6px 4px; user-select: none; touch-action: none; }
 .cat-lift { background: var(--paper); box-shadow: 0 10px 26px -10px rgba(30,30,50,.35); border-radius: 12px; outline: 2px solid var(--accent); position: relative; z-index: 5; }
 .tm-group .tm-cat-pill { touch-action: pan-x; }
+.ev-txt { cursor: pointer; } .ev-txt:hover { text-decoration: underline; text-underline-offset: 3px; } .chip.ev-drag { cursor: pointer; } @media (hover: none) { .day-panel .item .hover-only { opacity: .8; } }
